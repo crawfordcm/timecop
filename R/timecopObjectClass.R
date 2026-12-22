@@ -28,7 +28,11 @@ check_timecop <- function(object) {
 #' @slot family List. A list of marginal distributions
 #' @slot ordinal_levels List. A list of length d containing the numeric levels
 #'   for each Ordinal variable and `NULL` for each non-Ordinal variable.
-#' @slot pd_approx Logical. A logical indicating if adjustments were made to ensure positive definiteness
+#' @slot pd_approx Logical. Whether the positive-definiteness check was enabled.
+#' @slot pd_repaired Logical. `TRUE` if the joint latent covariance required
+#'   repair, `FALSE` if it passed the initial check, or `NA` if unchecked.
+#'   Symmetrizing the lag-0 block and setting its diagonal to one precede
+#'   the check and do not count as a repair.
 #' @slot corr Logical. A logical indicating if observed correlations or covariances were used
 #' @export
 
@@ -48,6 +52,7 @@ setClass(
     family = "list",
     ordinal_levels = "list",
     pd_approx = "logical",
+    pd_repaired = "logical",
     corr = "logical"
   ), validity = check_timecop
 )
@@ -74,7 +79,11 @@ setClass(
 #'   `FALSE`.
 #' @param eig.tol Numeric. Eigenvalue tolerance for the positive-definite
 #'   approximation. Only relevant if `pd_approx = TRUE`. Default is `1e-4`.
-#' @return An S4 object of class [timecop-class].
+#' @return An S4 object of class [timecop-class]. With `pd_approx = TRUE`,
+#'   `obj@pd_repaired` is `TRUE` if repair was needed and `FALSE` if the
+#'   initial check passed. With `pd_approx = FALSE`, it is `NA`.
+#'   For a list of simulation objects, count repairs with
+#'   `sum(vapply(objects, function(x) x@pd_repaired, logical(1)), na.rm = TRUE)`.
 #' @examples
 #' \donttest{
 #' sim <- latent_var_sim(
@@ -187,9 +196,11 @@ timecop <- function(data = NULL,
   # cov_z_hat itself (only works for p = 1 currently). Joint positive
   # definiteness guarantees a PSD innovation covariance S_eps(B) for EVERY
   # transition matrix B, since S_eps(B) = [I, -B] J [I, -B]'.
+  pd_repaired <- NA
   if (pd_approx) {
     cov_mats <- check_pd(cov_z_hat[,, p], cov_z_hat[,, p + 1L], d,
                          eig.tol = eig.tol)
+    pd_repaired <- cov_mats$repaired
     cov_z_hat[,, p]      <- cov_mats$S10   # lag-1 block
     cov_z_hat[,, p + 1L] <- cov_mats$S0    # lag-0 block
   }
@@ -230,6 +241,7 @@ timecop <- function(data = NULL,
     family = family,
     ordinal_levels = ordinal_levels,
     pd_approx = pd_approx,
+    pd_repaired = pd_repaired,
     corr = corr
   )
 
@@ -239,18 +251,20 @@ timecop <- function(data = NULL,
 
 #' Fit a latent Gaussian VAR model
 #'
-#' Estimates the VAR(1) transition matrix and standard errors from a
-#' [timecop-class] object using the Yule-Walker method.
+#' Estimates the VAR(1) transition matrix using the Yule-Walker method.
 #'
-#' @usage fit_timecop(object)
+#' @usage fit_timecop(object, SE = TRUE)
 #' @param object A [timecop-class] object built using [timecop()].
+#' @param SE Logical. Compute standard errors for this fit. Set to `FALSE`
+#'   to fit only the transition coefficients and return `se = NULL`.
 #' @return An object of class \code{"timecop_fit"} (a named list) with elements:
 #'   \item{estimates}{A d x d matrix of estimated VAR(1) transition coefficients.}
-#'   \item{se}{A d x d matrix of standard errors for the estimates.}
+#'   \item{se}{A d x d matrix of standard errors, or \code{NULL} when
+#'     \code{SE = FALSE}.}
 #'   \item{obj}{The original \code{\linkS4class{timecop}} object.}
 #'
-#' Use \code{summary()} on the result for a formatted table with z-values and
-#' p-values.
+#' \code{summary()} reports coefficient estimates for each equation. It
+#' includes z-values and p-values only when standard errors were computed.
 #' @examples
 #' \donttest{
 #' sim <- latent_var_sim(
@@ -264,12 +278,17 @@ timecop <- function(data = NULL,
 #' results$estimates       # coefficient matrix
 #' results$se              # standard errors
 #' summary(results)        # formatted summary table
+#' point_fit <- fit_timecop(obj, SE = FALSE)
 #' }
 #' @export
 #' @aliases fit_timecop,timecop-method
 
-setGeneric(name = "fit_timecop", def = function(object){standardGeneric("fit_timecop")})
-setMethod(f = "fit_timecop", signature = "timecop", definition = function(object) {
+setGeneric("fit_timecop", function(object, SE = TRUE) standardGeneric("fit_timecop"),
+           signature = "object")
+setMethod("fit_timecop", signature = "timecop", definition = function(object, SE = TRUE) {
+  if (!is.logical(SE) || length(SE) != 1L || is.na(SE)) {
+    stop("'SE' must be TRUE or FALSE", call. = FALSE)
+  }
 
   est <- fit_var(
     object@gamma_hat,
@@ -277,19 +296,22 @@ setMethod(f = "fit_timecop", signature = "timecop", definition = function(object
     object@d
   )
 
-  se <- se_var(
-    object@data,
-    object@gamma_hat,
-    object@Gamma_hat,
-    object@cov_x_hat,
-    object@d,
-    object@p,
-    object@n,
-    object@family,
-    object@ordinal_levels,
-    object@marg_num,
-    object@corr
-  )
+  se <- NULL
+  if (SE) {
+    se <- se_var(
+      object@data,
+      object@gamma_hat,
+      object@Gamma_hat,
+      object@cov_x_hat,
+      object@d,
+      object@p,
+      object@n,
+      object@family,
+      object@ordinal_levels,
+      object@marg_num,
+      object@corr
+    )
+  }
 
   results <- list(
     estimates = est,
@@ -373,7 +395,9 @@ setClass(
 #'   each subject's latent covariances if needed. Default `FALSE`.
 #' @param eig.tol Numeric. Eigenvalue tolerance for the positive-definite
 #'   approximation. Only relevant if `pd_approx = TRUE`. Default `1e-4`.
-#' @return An S4 object of class [timecop_multitask-class].
+#' @return An S4 object of class [timecop_multitask-class]. Extract each
+#'   subject's repair status with
+#'   `vapply(obj@subjects, function(x) x@pd_repaired, logical(1))`.
 #' @export
 timecop_multitask <- function(data = NULL,
                               family = NULL,

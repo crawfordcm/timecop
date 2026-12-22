@@ -39,7 +39,11 @@ entrywise inverse link can produce non-PD latent estimates. Default is
 approximation. Only relevant if \code{pd_approx = TRUE}. Default is \code{1e-4}.}
 }
 \value{
-An S4 object of class \link[=timecop-class]{timecop}.
+An S4 object of class \link[=timecop-class]{timecop}. With \code{pd_approx = TRUE},
+\code{obj@pd_repaired} is \code{TRUE} if repair was needed and \code{FALSE} if the
+initial check passed. With \code{pd_approx = FALSE}, it is \code{NA}.
+For a list of simulation objects, count repairs with
+\code{sum(vapply(objects, function(x) x@pd_repaired, logical(1)), na.rm = TRUE)}.
 }
 \description{
 Takes an n (time points) by d (variables) data matrix and a list of marginal

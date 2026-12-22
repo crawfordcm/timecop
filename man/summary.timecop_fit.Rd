@@ -14,7 +14,8 @@
 \value{
 An object of class \code{"summary.timecop_fit"} containing:
 \item{coefficients}{A list of coefficient matrices, one per equation.
-Each matrix has columns: Estimate, Std. Error, z value, Pr(>|z|).}
+Each matrix has an Estimate column. With \code{SE = TRUE} it also
+includes Std. Error, z value, and Pr(>|z|).}
 \item{varnames}{Character vector of variable names.}
 \item{d}{Number of endogenous variables.}
 \item{n}{Time series length.}
@@ -23,7 +24,6 @@ Each matrix has columns: Estimate, Std. Error, z value, Pr(>|z|).}
 \item{corr}{Logical indicating whether correlations were used.}
 }
 \description{
-Produces a summary of the latent Gaussian VAR estimation results,
-including coefficient estimates, standard errors, z-values, and p-values
-for each equation.
+Reports the coefficient estimates for each equation. When standard errors
+are available, the summary also reports them along with z-values and p-values.
 }

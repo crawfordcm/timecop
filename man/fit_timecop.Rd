@@ -5,23 +5,26 @@
 \alias{fit_timecop,timecop-method}
 \title{Fit a latent Gaussian VAR model}
 \usage{
-fit_timecop(object)
+fit_timecop(object, SE = TRUE)
 }
 \arguments{
 \item{object}{A \link[=timecop-class]{timecop} object built using \code{\link[=timecop]{timecop()}}.}
+
+\item{SE}{Logical. Compute standard errors for this fit. Set to \code{FALSE}
+to fit only the transition coefficients and return \code{se = NULL}.}
 }
 \value{
 An object of class \code{"timecop_fit"} (a named list) with elements:
 \item{estimates}{A d x d matrix of estimated VAR(1) transition coefficients.}
-\item{se}{A d x d matrix of standard errors for the estimates.}
+\item{se}{A d x d matrix of standard errors, or \code{NULL} when
+\code{SE = FALSE}.}
 \item{obj}{The original \code{\linkS4class{timecop}} object.}
 
-Use \code{summary()} on the result for a formatted table with z-values and
-p-values.
+\code{summary()} reports coefficient estimates for each equation. It
+includes z-values and p-values only when standard errors were computed.
 }
 \description{
-Estimates the VAR(1) transition matrix and standard errors from a
-\link[=timecop-class]{timecop} object using the Yule-Walker method.
+Estimates the VAR(1) transition matrix using the Yule-Walker method.
 }
 \examples{
 \donttest{
@@ -36,5 +39,6 @@ results <- fit_timecop(obj)
 results$estimates       # coefficient matrix
 results$se              # standard errors
 summary(results)        # formatted summary table
+point_fit <- fit_timecop(obj, SE = FALSE)
 }
 }

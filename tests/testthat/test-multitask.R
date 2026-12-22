@@ -180,6 +180,15 @@ test_that("auto grid tops are KKT zeroing thresholds (fully sparse fits)", {
 
 # ---- PD guards --------------------------------------------------------------
 
+test_that("pd_repaired counts only subjects that needed repair", {
+  x <- t(make_test_sim()$X_t)
+  # Duplicating one series makes the second subject's lag-0 block singular.
+  subjects <- list(x, cbind(x[, 1], x[, 1]))
+  obj <- timecop_multitask(subjects, list("Bernoulli", "Bernoulli"), pd_approx = TRUE)
+  repaired <- vapply(obj@subjects, function(s) s@pd_repaired, logical(1))
+  expect_identical(repaired, c(FALSE, TRUE))
+})
+
 test_that("pd_approx = TRUE on healthy data only standardizes the lag-0 diagonal", {
   d <- make_multitask_data()
   obj_F <- timecop_multitask(d$data, d$family, pd_approx = FALSE)
@@ -188,6 +197,7 @@ test_that("pd_approx = TRUE on healthy data only standardizes the lag-0 diagonal
     p  <- obj_T@subjects[[k]]@p
     zT <- obj_T@subjects[[k]]@cov_z_hat
     zF <- obj_F@subjects[[k]]@cov_z_hat
+    expect_identical(obj_T@subjects[[k]]@pd_repaired, FALSE)
     # lag-0 diagonal is set to exactly 1 (the true latent self-correlation)
     expect_identical(diag(zT[,, p + 1L]), rep(1, d$d))
     # everything else is untouched on the no-repair path

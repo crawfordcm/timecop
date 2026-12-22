@@ -5,6 +5,7 @@ test_that("constructor creates valid S4 object with Bernoulli", {
   expect_equal(obj@d, 2)
   expect_equal(obj@n, 200)
   expect_equal(obj@p, 1)
+  expect_identical(obj@pd_repaired, NA)
 })
 
 test_that("constructor works with Poisson", {
@@ -50,4 +51,5 @@ test_that("constructor works with pd_approx = TRUE", {
                  pd_approx = TRUE)
   expect_s4_class(obj, "timecop")
   expect_true(obj@pd_approx)
+  expect_identical(obj@pd_repaired, FALSE)
 })

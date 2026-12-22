@@ -81,6 +81,15 @@ cat("\nTrue transition matrix:\n")
 print(sim$A_true[,,1])
 ```
 
+For simulations that only need the transition coefficients, set `SE = FALSE`
+in `fit_timecop()` to skip the standard error calculation for that fit.
+`fit$se` is `NULL`, and `summary(fit)` shows only the estimates.
+
+```{r estimates-only}
+fit <- fit_timecop(obj, SE = FALSE)
+fit$estimates
+```
+
 ## Supported Distributions
 
 The package currently supports three marginal distributions:

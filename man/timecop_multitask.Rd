@@ -32,7 +32,9 @@ each subject's latent covariances if needed. Default \code{FALSE}.}
 approximation. Only relevant if \code{pd_approx = TRUE}. Default \code{1e-4}.}
 }
 \value{
-An S4 object of class \link[=timecop_multitask-class]{timecop_multitask}.
+An S4 object of class \link[=timecop_multitask-class]{timecop_multitask}. Extract each
+subject's repair status with
+\code{vapply(obj@subjects, function(x) x@pd_repaired, logical(1))}.
 }
 \description{
 Takes a list of n_k (time points) by d (variables) data matrices, one per

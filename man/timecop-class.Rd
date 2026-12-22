@@ -33,7 +33,12 @@ An object to be used with fit_timecop
 \item{\code{ordinal_levels}}{List. A list of length d containing the numeric levels
 for each Ordinal variable and \code{NULL} for each non-Ordinal variable.}
 
-\item{\code{pd_approx}}{Logical. A logical indicating if adjustments were made to ensure positive definiteness}
+\item{\code{pd_approx}}{Logical. Whether the positive-definiteness check was enabled.}
+
+\item{\code{pd_repaired}}{Logical. \code{TRUE} if the joint latent covariance required
+repair, \code{FALSE} if it passed the initial check, or \code{NA} if unchecked.
+Symmetrizing the lag-0 block and setting its diagonal to one precede
+the check and do not count as a repair.}
 
 \item{\code{corr}}{Logical. A logical indicating if observed correlations or covariances were used}
 }}
