@@ -37,7 +37,7 @@ se_var <- function(data,
   if (d == 1) {
     # case for d == 1
     Gamma_deriv <- jacob[(1 + d^2):(2*d^2), (marg_num + 1):(marg_num + d^2)]
-    gamma_deriv <- jacob[1:d^2, (d^2 + d + 1):(2*d^2 + d)]
+    gamma_deriv <- jacob[1:d^2, (d^2 + marg_num + 1):(2*d^2 + marg_num)]
 
   } else {
     # case for d > 1
