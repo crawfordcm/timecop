@@ -289,6 +289,12 @@ setMethod("fit_timecop", signature = "timecop", definition = function(object, SE
   if (!is.logical(SE) || length(SE) != 1L || is.na(SE)) {
     stop("'SE' must be TRUE or FALSE", call. = FALSE)
   }
+  if (SE && object@corr) {
+    stop(
+      "Standard errors are not available with corr = TRUE; use SE = FALSE or corr = FALSE",
+      call. = FALSE
+    )
+  }
 
   est <- fit_var(
     object@gamma_hat,
