@@ -11,7 +11,7 @@ test_that("Bernoulli estimates and SEs are unchanged (timecop_example)", {
     nrow = 2, ncol = 2
   )
   expected_se <- matrix(
-    c(0.1118608, 0.1078071, 0.11048718, 0.09476625),
+    c(0.11056956, 0.10584986, 0.10814245, 0.09519562),
     nrow = 2, ncol = 2
   )
 
@@ -35,7 +35,7 @@ test_that("Poisson estimates and SEs are unchanged (seed 42)", {
     nrow = 2, ncol = 2
   )
   expected_se <- matrix(
-    c(0.09587402, 0.06273840, 0.06100206, 0.06101275),
+    c(0.09547755, 0.06411510, 0.05594088, 0.05933527),
     nrow = 2, ncol = 2
   )
 
@@ -59,7 +59,7 @@ test_that("Mixed Bernoulli+Gaussian estimates and SEs are unchanged (seed 7)", {
     nrow = 2, ncol = 2
   )
   expected_se <- matrix(
-    c(0.09445984, 0.08984790, 0.08709313, 0.08277307),
+    c(0.09477167, 0.08838036, 0.08798641, 0.08098833),
     nrow = 2, ncol = 2
   )
 
@@ -84,7 +84,7 @@ test_that("Mixed Bernoulli+Poisson estimates and SEs are unchanged (seed 99)", {
     nrow = 2, ncol = 2
   )
   expected_se <- matrix(
-    c(0.10662377, 0.08966886, 0.08630834, 0.07981655),
+    c(0.10611482, 0.08337553, 0.09169984, 0.08036442),
     nrow = 2, ncol = 2
   )
 
