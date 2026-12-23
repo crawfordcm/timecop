@@ -84,7 +84,7 @@ test_that("Mixed Bernoulli+Poisson estimates and SEs are unchanged (seed 99)", {
     nrow = 2, ncol = 2
   )
   expected_se <- matrix(
-    c(0.10611482, 0.08337553, 0.09169984, 0.08036442),
+    c(0.10697086, 0.08357091, 0.09048041, 0.08312243),
     nrow = 2, ncol = 2
   )
 

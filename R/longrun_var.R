@@ -86,9 +86,20 @@ longrun_var <- function(data, d, n, family, ordinal_levels) {
 
   F_mat <- do.call(cbind, F_list)
 
+  # Floor at 1 (no lags): cointReg gives lag 1 a negative weight when bandwidth < 1
+  bw <- max(
+    cointReg::getBandwidth(
+      scale(t(F_mat), scale = FALSE),
+      bandwidth = "nw",
+      kernel = "ba",
+      check = FALSE
+    ),
+    1
+  )
+
   longrun <- getLongRunVar(
     t(F_mat),
-    bandwidth = "nw",
+    bandwidth = bw,
     kernel = "ba",
     demeaning = TRUE,
     check = FALSE
