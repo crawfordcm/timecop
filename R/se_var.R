@@ -52,13 +52,28 @@ se_var <- function(data,
   S2_t <- cbind(diag(d)[,d:1], matrix(0,d,d))
   S3_t <- cbind(matrix(0,d,d), diag(d))
 
-  A1 <- (diag(d) %x% solve(Gamma_hat)) %*% (1 %x% f1)
-  A2 <- -(t(gamma_hat) %x% diag(d)) %*% (t(solve(Gamma_hat)) %x% solve(Gamma_hat)) %*% (1 %x% f2)
-  B  <- diag(d) %x% solve(Gamma_hat)
-  C  <- (S3_t %x% S1_t)
-  D <- -(t(gamma_hat) %x% diag(d)) %*% (t(solve(Gamma_hat)) %x% solve(Gamma_hat))
-  E  <- S1_t %x% S1_t
-  J  <- matrix(1,marg_num,1)
+  # Previous version: derivatives for solve(Gamma_hat) %*% gamma_hat, not gamma_hat %*% solve(Gamma_hat)
+  # A1 <- (diag(d) %x% solve(Gamma_hat)) %*% (1 %x% f1)
+  # A2 <- -(t(gamma_hat) %x% diag(d)) %*% (t(solve(Gamma_hat)) %x% solve(Gamma_hat)) %*% (1 %x% f2)
+  # B  <- diag(d) %x% solve(Gamma_hat)
+  # C  <- (S3_t %x% S1_t)
+  # D <- -(t(gamma_hat) %x% diag(d)) %*% (t(solve(Gamma_hat)) %x% solve(Gamma_hat))
+  # E  <- S1_t %x% S1_t
+
+  K <- solve(Gamma_hat)
+  phi_hat <- gamma_hat %*% K
+
+  # Derivatives of vec(phi_hat) with respect to vec(gamma_hat) and vec(Gamma_hat)
+  B <- t(K) %x% diag(d)
+  D <- -(t(K) %x% phi_hat)
+
+  # Carry changes in the marginal parameters through the same derivatives
+  A1 <- B %*% f1
+  A2 <- D %*% f2
+
+  C <- S3_t %x% S1_t
+  E <- S1_t %x% S1_t
+  J <- matrix(1,marg_num,1)
 
   Q1 <- rbind(vec(gamma_deriv),vec(Gamma_deriv))
   Q2 <- rbind(C,E)
